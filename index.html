@@ -1,41 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Open App</title>
+  <title>Opening app…</title>
   <style>
-    body { font-family: Arial, sans-serif; padding: 24px; }
-    code { background:#f2f2f2; padding:2px 6px; border-radius:6px; }
-    .btn { display:inline-block; margin-top:16px; padding:12px 16px; border:1px solid #333; border-radius:10px; text-decoration:none; }
+    body { font-family: system-ui, Arial; padding: 24px; line-height: 1.4; }
+    .btn { display:inline-block; padding:12px 16px; border:1px solid #000; border-radius:10px; text-decoration:none; }
+    code { background:#f3f3f3; padding:2px 6px; border-radius:6px; }
   </style>
 </head>
 <body>
-  <h1>Opening the app…</h1>
-  <p>If nothing happens, tap the button below.</p>
-  <a id="openBtn" class="btn" href="#">Open App</a>
+  <h2>Opening the app…</h2>
+  <p>If it doesn’t open automatically, tap the button:</p>
+  <p><a id="openBtn" class="btn" href="#">Open Camera</a></p>
+  <p id="debug"></p>
 
   <script>
-    // Change these to match YOUR app
-    const APP_SCHEME = "myapp://";                // e.g. "vidcom://"
-    const FALLBACK_URL = "https://example.com";   // e.g. your website or store link
+    const qs = new URLSearchParams(location.search);
 
-    const params = new URLSearchParams(window.location.search);
-    const screen = params.get("screen") || "home";
+    // REQUIRED (pass via URL so you don't have to hardcode yet)
+    const pkg = qs.get("package");          // e.g. app.lovable.bd608c7f00df4c1c939759e4a6009121
+    const scheme = qs.get("scheme");        // e.g. qrapp  (your app's scheme WITHOUT ://)
 
-    // Example deep link: myapp://open?screen=camera
-    const deepLink = `${APP_SCHEME}open?screen=${encodeURIComponent(screen)}`;
+    // Optional
+    const screen = qs.get("screen") || "camera";  // camera / home / etc
+    const play = qs.get("play");                  // Play Store URL (optional)
 
-    const openBtn = document.getElementById("openBtn");
-    openBtn.href = deepLink;
+    if (!pkg || !scheme) {
+      document.getElementById("debug").innerHTML =
+        `Missing <code>package</code> or <code>scheme</code> in the URL.<br><br>` +
+        `Example:<br>` +
+        `<code>?screen=camera&scheme=qrapp&package=app.lovable....</code>`;
+      throw new Error("Missing package/scheme");
+    }
 
-    // Attempt auto-open, then fallback
-    window.location.href = deepLink;
+    // Intent format: intent://<path>#Intent;scheme=<scheme>;package=<pkg>;end
+    const intentUrl = `intent://${screen}#Intent;scheme=${scheme};package=${pkg};end`;
 
+    document.getElementById("openBtn").href = intentUrl;
+
+    // Attempt open immediately
+    const start = Date.now();
+    window.location.href = intentUrl;
+
+    // If still on the page after 1.5s, show Play Store link if provided
     setTimeout(() => {
-      // If app didn't open, send user somewhere useful
-      window.location.href = FALLBACK_URL;
-    }, 1200);
+      if (Date.now() - start < 2000 && play) {
+        document.getElementById("debug").innerHTML =
+          `App not installed? <a class="btn" href="${play}">Get it on Google Play</a>`;
+      }
+    }, 1500);
   </script>
 </body>
 </html>
