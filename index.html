@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Open App</title>
+  <style>
+    body { font-family: system-ui, Arial; padding: 24px; line-height: 1.4; }
+    .btn { display:inline-block; padding:12px 16px; border:1px solid #ccc; border-radius:12px; text-decoration:none; margin: 8px 8px 0 0; }
+    .muted { color:#666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>Opening the app…</h2>
+  <p class="muted">If nothing happens, tap below.</p>
+
+  <p>
+    <a id="openBtn" class="btn" href="#">Open App</a>
+    <a id="storeBtn" class="btn" href="#" rel="noopener">Get the App</a>
+  </p>
+
+  <script>
+    // ✅ EDIT THESE
+    const ANDROID_PACKAGE = "app.lovable.bd608c7f00df4c1c939759e4a6009121";
+    const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=" + ANDROID_PACKAGE;
+
+    // ✅ If your app supports a custom scheme, set it here (example: myapp://open)
+    const CUSTOM_SCHEME_URL = "myapp://open";
+
+    // Optional: /?screen=camera
+    const params = new URLSearchParams(location.search);
+    const screen = params.get("screen") || "home";
+
+    // Android Intent (best effort on Android Chrome)
+    const INTENT_URL =
+      `intent://open/${encodeURIComponent(screen)}` +
+      `#Intent;scheme=myapp;package=${ANDROID_PACKAGE};end`;
+
+    document.getElementById("storeBtn").href = PLAY_STORE_URL;
+
+    function tryOpen() {
+      location.href = INTENT_URL;
+      setTimeout(() => { location.href = CUSTOM_SCHEME_URL; }, 250);
+      setTimeout(() => { location.href = PLAY_STORE_URL; }, 1200);
+    }
+
+    document.getElementById("openBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      tryOpen();
+    });
+
+    tryOpen();
+  </script>
+</body>
+</html>
