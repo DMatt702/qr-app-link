@@ -2,54 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Open App</title>
   <style>
-    body { font-family: system-ui, Arial; padding: 24px; line-height: 1.4; }
-    .btn { display:inline-block; padding:12px 16px; border:1px solid #ccc; border-radius:12px; text-decoration:none; margin: 8px 8px 0 0; }
-    .muted { color:#666; font-size: 14px; }
+    body { font-family: Arial, sans-serif; padding: 24px; }
+    code { background:#f2f2f2; padding:2px 6px; border-radius:6px; }
+    .btn { display:inline-block; margin-top:16px; padding:12px 16px; border:1px solid #333; border-radius:10px; text-decoration:none; }
   </style>
 </head>
 <body>
-  <h2>Opening the app…</h2>
-  <p class="muted">If nothing happens, tap below.</p>
-
-  <p>
-    <a id="openBtn" class="btn" href="#">Open App</a>
-    <a id="storeBtn" class="btn" href="#" rel="noopener">Get the App</a>
-  </p>
+  <h1>Opening the app…</h1>
+  <p>If nothing happens, tap the button below.</p>
+  <a id="openBtn" class="btn" href="#">Open App</a>
 
   <script>
-    // ✅ EDIT THESE
-    const ANDROID_PACKAGE = "app.lovable.bd608c7f00df4c1c939759e4a6009121";
-    const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=" + ANDROID_PACKAGE;
+    // Change these to match YOUR app
+    const APP_SCHEME = "myapp://";                // e.g. "vidcom://"
+    const FALLBACK_URL = "https://example.com";   // e.g. your website or store link
 
-    // ✅ If your app supports a custom scheme, set it here (example: myapp://open)
-    const CUSTOM_SCHEME_URL = "myapp://open";
-
-    // Optional: /?screen=camera
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(window.location.search);
     const screen = params.get("screen") || "home";
 
-    // Android Intent (best effort on Android Chrome)
-    const INTENT_URL =
-      `intent://open/${encodeURIComponent(screen)}` +
-      `#Intent;scheme=myapp;package=${ANDROID_PACKAGE};end`;
+    // Example deep link: myapp://open?screen=camera
+    const deepLink = `${APP_SCHEME}open?screen=${encodeURIComponent(screen)}`;
 
-    document.getElementById("storeBtn").href = PLAY_STORE_URL;
+    const openBtn = document.getElementById("openBtn");
+    openBtn.href = deepLink;
 
-    function tryOpen() {
-      location.href = INTENT_URL;
-      setTimeout(() => { location.href = CUSTOM_SCHEME_URL; }, 250);
-      setTimeout(() => { location.href = PLAY_STORE_URL; }, 1200);
-    }
+    // Attempt auto-open, then fallback
+    window.location.href = deepLink;
 
-    document.getElementById("openBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      tryOpen();
-    });
-
-    tryOpen();
+    setTimeout(() => {
+      // If app didn't open, send user somewhere useful
+      window.location.href = FALLBACK_URL;
+    }, 1200);
   </script>
 </body>
 </html>
